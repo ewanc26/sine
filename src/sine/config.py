@@ -18,12 +18,13 @@ log line, or ``model_dump`` cannot leak it.
     max_output_tokens = 4096
 
     [data]
-    data_dir = "~/.ewanc26/sine"
+    data_dir = "~/.local/state/ewanc26/sine"
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path
@@ -37,9 +38,23 @@ from sine.llm.registry import profile_for
 
 CONFIG_ENV_VAR = "SINE_CONFIG"
 DEFAULT_CONFIG_FILENAME = "sine.toml"
+LEGACY_DATA_DIR = Path("~/.ewanc26/sine")
+
+
+def default_data_dir() -> Path:
+    """The XDG state folder for Sine: $XDG_STATE_HOME/ewanc26/sine, or ~/.local/state/ewanc26/sine."""
+    xdg_state = os.environ.get("XDG_STATE_HOME")
+    base = (
+        Path(xdg_state)
+        if xdg_state and os.path.isabs(xdg_state)
+        else Path("~/.local/state")
+    )
+    return base / "ewanc26" / "sine"
+
+
 USER_CONFIG_PATHS: tuple[Path, ...] = (
     Path("~/.config/sine/sine.toml"),
-    Path("~/.ewanc26/sine/sine.toml"),
+    default_data_dir() / "sine.toml",
 )
 
 
@@ -131,7 +146,7 @@ class DataConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    data_dir: Path = Field(default=Path("~/.ewanc26/sine"))
+    data_dir: Path = Field(default_factory=default_data_dir)
 
     @property
     def history_dir(self) -> Path:
@@ -146,7 +161,28 @@ class DataConfig(BaseModel):
         self.profile_dir.mkdir(parents=True, exist_ok=True)
 
     def expand(self) -> DataConfig:
-        return self.model_copy(update={"data_dir": self.data_dir.expanduser()})
+        data_dir = self.data_dir.expanduser()
+        _adopt_legacy_data_dir(data_dir)
+        return self.model_copy(update={"data_dir": data_dir})
+
+
+def _adopt_legacy_data_dir(target: Path) -> None:
+    """Move the data folder from ~/.ewanc26/sine to the XDG default, once.
+
+    Only the default location is moved; a data_dir the user chose is left alone.
+    Nothing is overwritten: the move happens only when the new folder is absent.
+    """
+    if target != default_data_dir().expanduser():
+        return
+    legacy = LEGACY_DATA_DIR.expanduser()
+    if target.exists() or not legacy.is_dir():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(legacy), str(target))
+    try:
+        legacy.parent.rmdir()
+    except OSError:
+        pass
 
 
 class AppConfig(BaseModel):

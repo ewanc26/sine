@@ -1,6 +1,6 @@
 [project]
 name = "sine"
-version = "0.1.0"
+version = "0.2.0"
 description = "An LLM-powered music recommendation system built around listening history."
 readme = "README.md"
 authors = [{ name = "Ewan Croft (ewanc26)" }]
