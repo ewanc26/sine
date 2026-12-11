@@ -44,7 +44,11 @@ LEGACY_DATA_DIR = Path("~/.ewanc26/sine")
 def default_data_dir() -> Path:
     """The XDG state folder for Sine: $XDG_STATE_HOME/ewanc26/sine, or ~/.local/state/ewanc26/sine."""
     xdg_state = os.environ.get("XDG_STATE_HOME")
-    base = Path(xdg_state) if xdg_state and os.path.isabs(xdg_state) else Path("~/.local/state")
+    base = (
+        Path(xdg_state)
+        if xdg_state and os.path.isabs(xdg_state)
+        else Path("~/.local/state")
+    )
     return base / "ewanc26" / "sine"
 
 
