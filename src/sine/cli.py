@@ -45,6 +45,7 @@ from sine.recommend.engine import (
     RecommendationError,
 )
 from sine.storage import Store
+from sine.support_notice import maybe_show_support_hint
 
 PROG = "sine"
 
@@ -63,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+
+    maybe_show_support_hint()
 
     handlers = {
         "providers": _cmd_providers,
