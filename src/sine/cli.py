@@ -91,9 +91,6 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-# --------------------------------------------------------------------------- parser
-
-
 def _add_global_arguments(parser: argparse.ArgumentParser, *, suppress: bool) -> None:
     """Add the global overrides.
 
@@ -287,9 +284,6 @@ def _add_request_arguments(parser: argparse.ArgumentParser) -> None:
             "track duration data, so this sizes the request and is never verified."
         ),
     )
-
-
-# ------------------------------------------------------------------------- commands
 
 
 def _cmd_providers(args: argparse.Namespace) -> int:
@@ -520,9 +514,6 @@ def _playlist_track_count(args: argparse.Namespace) -> int:
     if args.minutes:
         return max(5, min(50, round(args.minutes / MINUTES_PER_TRACK)))
     return DEFAULT_PLAYLIST_LIMIT
-
-
-# ------------------------------------------------------------------------- plumbing
 
 
 def _load_config(args: argparse.Namespace) -> AppConfig:
